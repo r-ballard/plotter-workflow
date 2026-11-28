@@ -68,6 +68,73 @@ Each output directory requires explicit `--overwrite` to replace its prior expor
 
 ## Bind to physical imposition
 
+### Independent artwork without generation
+
+Use `scripts/prepare_independent_assets.py` for independently supplied intrinsic
+canvases. It does not run a producer, validate a recipe return, restore crop
+offsets, fit artwork or apply an assembled matrix. Audited SVG bytes are copied
+unchanged. Use the returned-artwork command above when a generated crop must
+be restored against its original handoff.
+
+Inputs are a resolved ArtworkLayout JSON (`layout_dict(layout)`) and an explicit
+asset map. For example, save `sources.json`:
+
+```json
+{
+  "schema_version": 1,
+  "assets": [
+    {"panel_id": "page-8", "manifest": "generation-0/design.json", "surface_id": "paper"},
+    {"panel_id": "page-1", "manifest": "generation-1/design.json", "surface_id": "paper"}
+  ]
+}
+```
+
+Manifest paths resolve relative to the map file; absolute paths are also
+accepted. Assign every selected panel exactly once. Each source must appear
+unambiguously in its audit and pass hash, catalog, SVG and intrinsic-canvas
+checks. Repeated sources and dimensioned blank canvases are explicit valid
+assignments. Complete catalogs must agree, including unused channels, labels,
+ordinals and metadata; there is no implicit merge or physical pen assignment.
+
+```powershell
+& $python scripts/prepare_independent_assets.py `
+  --layout layout.json --assets sources.json --output-dir output/independent-assets
+```
+
+The Python API in `imposition.independent_assets` is
+`prepare_independent_assets(layout=layout, assets={panel_id: SurfaceAsset(manifest, surface_id)}, output_dir=...)`.
+
+Output has one authoritative `design.json`, `surfaces/<panel-id>.svg`,
+`bindings.json`, `layout.json` and exact original audits archived by digest
+under `source-manifests/`. Its `source_assets` proof records the original audit
+hash, surface/domain ID, path and surface digest for each target. Archived
+audits are provenance evidence, not independently playable copies of the source
+bundles. SVG path/generation/birth attributes remain unchanged even when source
+surfaces all share the name `paper`; derivative surface IDs identify bindings.
+
+Publication is atomic, with 16 MiB per-input and 64 MiB cumulative prepared
+storage limits. Existing output needs `--overwrite`; source directories cannot
+be overwritten. Failed source/staging checks preserve the previous collection.
+
+Independent patches use `preserve_placement:true`: source assignments change,
+but the existing physical page/slot fit, margin and rotation settings remain.
+They do not inject returned-crop zero-margin overrides. Booklet targets must be
+individual pages. Converting an existing spread into independent page sources
+is explicit, because spread gutter/fitting semantics differ. The CA-specific
+generation-to-page adapter remains HAR-209.
+
+Native J-card and kaleidocycle renderers accept these independent collections
+and verify the hashed layout, archived audits and surface correspondence. Their
+inputs must already have the exact native panel canvas and canonical numeric
+pixel width/height and viewBox. They retain profile/face/state/physical-width
+checks and apply native placement once. Independent J-card inputs require
+independent mode; a producer template is not consulted for these collections.
+Arbitrary-size artwork can still use booklet fitting; this API does not resize
+independent sources into native panels. Reports identify independent preparation
+and layout hashes rather than claiming a producer handoff.
+
+### Returned artwork bindings
+
 `bindings.json` is an explicit **partial assignment patch**, not a complete booklet
 or Cootie Catcher manifest. Selected booklet pages use `fit: contain`, `margin_mm:0`
 and `gutter_mm:0` because the crop was resolved before generation. Existing logical

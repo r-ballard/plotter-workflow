@@ -21,6 +21,11 @@ from .native_artwork import (
     _validate_viewport,
     digest,
 )
+from .prepared_sources import (
+    collection_provenance,
+    is_independent_collection,
+    load_independent_collection,
+)
 from .source import inspect_svg_source
 
 
@@ -65,48 +70,47 @@ def prepare_native_face(request):
     )
     bundle = request.assets
     bundle = Path(bundle).resolve()
-    report, layout = _load_handoff(bundle / "layout-handoff.json")
+    independent = is_independent_collection(bundle)
+    if independent:
+        if request.mode != "independent":
+            raise ValueError("independent assets require independent native placement")
+        layout, _ = load_independent_collection(bundle)
+    else:
+        report, layout = _load_handoff(bundle / "layout-handoff.json")
     expected = resolve_jcard_layout(config, face)
     if json_bytes(layout_dict(layout)) != json_bytes(layout_dict(expected)):
         raise ValueError("Prepared face/profile differs from selected native layout")
     recipe = getattr(config, f"{face}_artwork")
-    template = read_json(recipe.template)
-    if report["schema_version"] == 1:
-        matches = replay_v1_job(expected, template) == report["producer_request"]
-    else:
-        matches = (
-            hashlib.sha256(json_bytes(template)).hexdigest()
-            == report["template_sha256"]
-        )
-    if not matches:
-        raise ValueError("Prepared artwork is stale relative to selected recipe")
-    entries = [
-        SimpleNamespace(source=bundle / f"surfaces/{p.panel_id}.svg")
-        for p in layout.panels
-    ]
+    if not independent:
+        template = read_json(recipe.template)
+        if report["schema_version"] == 1:
+            matches = replay_v1_job(expected, template) == report["producer_request"]
+        else:
+            matches = hashlib.sha256(json_bytes(template)).hexdigest() == report["template_sha256"]
+        if not matches:
+            raise ValueError("Prepared artwork is stale relative to selected recipe")
+    entries = [SimpleNamespace(source=bundle / f"surfaces/{p.panel_id}.svg") for p in layout.panels]
     mode, manifest = booklet._inspect_sources(entries)
     if mode != "neutral" or manifest is None:
         raise ValueError("J-card requires a prepared neutral bundle")
-    provenance = manifest.raw.get("adapter_provenance", {})
-    if (
-        manifest.raw.get("schema") != "plotter-workflow/assembled-artwork-assets/v1"
-        or provenance.get("handoff_sha256") != digest(bundle / "layout-handoff.json")
-        or provenance.get("producer_design_sha256")
-        != digest(bundle / "producer-design.json")
-    ):
-        raise ValueError("Prepared bundle provenance/hash mismatch")
-    producer = read_json(bundle / "producer-design.json")
-    if (
-        not matches_producer_request(report["producer_request"], producer)
-        or producer.get("logical_layers") != manifest.raw["logical_layers"]
-    ):
-        raise ValueError("Producer recipe/catalog differs from prepared bundle")
+    if not independent:
+        provenance = manifest.raw.get("adapter_provenance", {})
+        if (
+            manifest.raw.get("schema") != "plotter-workflow/assembled-artwork-assets/v1"
+            or provenance.get("handoff_sha256") != digest(bundle / "layout-handoff.json")
+            or provenance.get("producer_design_sha256") != digest(bundle / "producer-design.json")
+        ):
+            raise ValueError("Prepared bundle provenance/hash mismatch")
+        producer = read_json(bundle / "producer-design.json")
+        if (
+            not matches_producer_request(report["producer_request"], producer)
+            or producer.get("logical_layers") != manifest.raw["logical_layers"]
+        ):
+            raise ValueError("Producer recipe/catalog differs from prepared bundle")
     if {r["domain_id"] for r in manifest.raw["surfaces"]} != {
         p.panel_id for p in layout.panels
     } or len(manifest.raw["surfaces"]) != len(layout.panels):
-        raise ValueError(
-            "Prepared bundle requires exactly the selected profile's panels"
-        )
+        raise ValueError("Prepared bundle requires exactly the selected profile's panels")
     records = []
     fragments = []
     for number, (panel, entry) in enumerate(zip(layout.panels, entries), 1):
@@ -118,9 +122,7 @@ def prepare_native_face(request):
             or len(intrinsic.polygon) != 4
             or any(
                 abs(v - q) / MM_TO_PX > 1e-6
-                for point, expected_point in zip(
-                    intrinsic.polygon, panel.canvas_polygon
-                )
+                for point, expected_point in zip(intrinsic.polygon, panel.canvas_polygon)
                 for v, q in zip(point, expected_point)
             )
         ):
@@ -168,11 +170,5 @@ def prepare_native_face(request):
         tuple(_freeze(v) for v in manifest.raw["logical_layers"]),
         tuple(fragments),
         tuple(_freeze(v) for v in records),
-        _freeze(
-            {
-                "source_manifest_sha256": digest(bundle / "design.json"),
-                "handoff_sha256": digest(bundle / "layout-handoff.json"),
-                "producer_design_sha256": digest(bundle / "producer-design.json"),
-            }
-        ),
+        _freeze(collection_provenance(bundle)),
     )

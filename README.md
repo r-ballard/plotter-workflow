@@ -10,6 +10,10 @@ The [artwork handoff guide](docs/how-to/assembled-artwork-handoff.md) covers
 restoring generated layout crops and preparing independently supplied neutral
 surfaces into one audited asset collection without running a generator.
 
+The [generation booklet guide](docs/how-to/generation-booklets.md) maps audited
+generation series to explicit physical pages, preserving generation zero, repeated
+sources, blanks and source proofs through normal neutral booklet imposition.
+
 Cassette inserts support verified Standard Cassette 3–8-panel formats and the
 original NAC eight-panel format, with front-only, back-only, or two-sided artwork.
 Use the [J-card workflow and complete JSON examples](docs/how-to/cassette-jcard.md)

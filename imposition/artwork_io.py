@@ -110,13 +110,14 @@ def _check_existing(dest, overwrite):
         raise ValueError("overwrite requires a recognized artwork export directory")
 
 
-def atomic_directory(destination, build, *, overwrite=False, protected=()):
+def atomic_directory(destination, build, *, overwrite=False, protected=(), validate_published=None):
     dest = check_destination(destination, protected)
     _check_existing(dest, overwrite)
     dest.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".artwork-stage-", dir=dest.parent))
     backup = None
     committed = False
+    published = False
     try:
         build(stage)
         check_destination(dest, protected)
@@ -132,8 +133,18 @@ def atomic_directory(destination, build, *, overwrite=False, protected=()):
                 os.replace(stage, dest)
             else:
                 _rename_no_replace(stage, dest)
+            published = True
+            if validate_published is not None:
+                validate_published(dest)
             committed = True
         except BaseException:
+            if published:
+                try:
+                    os.replace(dest, stage)
+                except OSError as cleanup_error:
+                    raise OSError(
+                        f"Failed to reclaim output; originals preserved at {backup or dest}"
+                    ) from cleanup_error
             if backup is not None:
                 try:
                     os.replace(backup, dest)

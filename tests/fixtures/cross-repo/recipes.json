@@ -1,0 +1,117 @@
+{
+  "truchet": {
+    "schema_version": 1,
+    "seed": 31,
+    "domains": [],
+    "passes": [
+      {
+        "id": "art",
+        "algorithm": "truchet",
+        "target_domain_ids": [],
+        "parameters": {
+          "tile_size": 40.0,
+          "curve_layer_ids": [
+            "curve"
+          ],
+          "region_fills": {
+            "painted": {
+              "effect": "parallel-hatch",
+              "layer_id": "fill",
+              "parameters": {
+                "spacing": 12.0
+              }
+            }
+          }
+        },
+        "logical_layers": [
+          {
+            "id": "curve"
+          },
+          {
+            "id": "fill"
+          }
+        ]
+      }
+    ]
+  },
+  "ball-stick": {
+    "schema_version": 1,
+    "seed": 23,
+    "domains": [],
+    "passes": [
+      {
+        "id": "art",
+        "algorithm": "ball-stick",
+        "target_domain_ids": [],
+        "parameters": {
+          "rows": 3,
+          "columns": 3
+        },
+        "logical_layers": [
+          {
+            "id": "sticks"
+          },
+          {
+            "id": "balls"
+          }
+        ]
+      }
+    ]
+  },
+  "cellular-automata": {
+    "schema_version": 1,
+    "seed": 17,
+    "domains": [],
+    "passes": [
+      {
+        "id": "art",
+        "algorithm": "cellular-automata",
+        "target_domain_ids": [],
+        "parameters": {
+          "rows": 9,
+          "columns": 9,
+          "cell_size": 8.0,
+          "generations": 3,
+          "rule": {
+            "family": "growth",
+            "table": {
+              "1": 1
+            },
+            "firing": "one"
+          },
+          "connections": true,
+          "fill": {
+            "effect": "parallel-hatch",
+            "parameters": {
+              "spacing": 3.0
+            }
+          },
+          "motifs": {
+            "rows": 1,
+            "columns": 2,
+            "gap": 4.0,
+            "transforms": [
+              "identity",
+              "horizontal"
+            ]
+          }
+        },
+        "logical_layers": [
+          {
+            "id": "ca-outline"
+          },
+          {
+            "id": "ca-connection"
+          },
+          {
+            "id": "ca-fill"
+          },
+          {
+            "id": "unused",
+            "label": "Preserved unused channel"
+          }
+        ]
+      }
+    ]
+  }
+}

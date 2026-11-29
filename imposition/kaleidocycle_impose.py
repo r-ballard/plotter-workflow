@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from logical_layer_contract import NEUTRAL_CONTRACT
+
 from scripts import booklet_impose as booklet
 from scripts.cootie_impose import clip_line_collection
 
@@ -19,6 +20,11 @@ from .kaleidocycle_artwork import validate_kaleidocycle_layout
 from .model import SheetSpec
 from .native_artwork import _validate_viewport
 from .objects.kaleidocycle import Kaleidocycle
+from .prepared_sources import (
+    collection_provenance,
+    is_independent_collection,
+    load_independent_collection,
+)
 from .source import inspect_svg_source
 
 
@@ -44,11 +50,7 @@ def _sheet_root(sheet):
 def resolve_state_paths(states, base_dir):
     result = {}
     for state, relative in states.items():
-        if (
-            not isinstance(relative, str)
-            or not relative
-            or Path(relative).is_absolute()
-        ):
+        if not isinstance(relative, str) or not relative or Path(relative).is_absolute():
             raise ValueError("state asset directories must be relative to config")
         bundle = (Path(base_dir) / relative).resolve()
         if not bundle.is_relative_to(Path(base_dir).resolve()):
@@ -70,7 +72,11 @@ def render_kaleidocycle(states, placement, *, tetrahedron_count=6):
     for state, path in states.items():
         bundle = Path(path).resolve()
         protected.append(bundle)
-        _, layout = _load_handoff(bundle / "layout-handoff.json")
+        independent = is_independent_collection(bundle)
+        if independent:
+            layout, _ = load_independent_collection(bundle)
+        else:
+            _, layout = _load_handoff(bundle / "layout-handoff.json")
         validate_kaleidocycle_layout(layout)
         if layout.settings.get("tetrahedron_count", 8) != obj.tetrahedron_count:
             raise ValueError("tetrahedron count differs from prepared artwork")
@@ -88,17 +94,17 @@ def render_kaleidocycle(states, placement, *, tetrahedron_count=6):
         mode, manifest = booklet._inspect_sources(entries)
         if mode != "neutral":
             raise ValueError("kaleidocycle requires prepared neutral artwork")
-        provenance = manifest.raw.get("adapter_provenance", {})
-        if (
-            manifest.raw.get("schema") != "plotter-workflow/assembled-artwork-assets/v1"
-            or not isinstance(provenance, dict)
-            or provenance.get("handoff_sha256")
-            != _digest(bundle / "layout-handoff.json")
-            or provenance.get("producer_design_sha256")
-            != _digest(bundle / "producer-design.json")
-            or provenance.get("layout_profile") != layout.profile_id
-        ):
-            raise ValueError("prepared bundle provenance differs from state handoff")
+        if not independent:
+            provenance = manifest.raw.get("adapter_provenance", {})
+            if (
+                manifest.raw.get("schema") != "plotter-workflow/assembled-artwork-assets/v1"
+                or not isinstance(provenance, dict)
+                or provenance.get("handoff_sha256") != _digest(bundle / "layout-handoff.json")
+                or provenance.get("producer_design_sha256")
+                != _digest(bundle / "producer-design.json")
+                or provenance.get("layout_profile") != layout.profile_id
+            ):
+                raise ValueError("prepared bundle provenance differs from state handoff")
         if {s.path for s in manifest.surfaces} != {
             f"surfaces/{p.panel_id}.svg" for p in layout.panels
         }:
@@ -119,10 +125,8 @@ def render_kaleidocycle(states, placement, *, tetrahedron_count=6):
                         "stroke": "black",
                     },
                 )
-        elif catalog != current:
-            raise ValueError(
-                "state bundles must share exactly the same logical layer catalog"
-            )
+        elif json_bytes(catalog) != json_bytes(current):
+            raise ValueError("state bundles must share exactly the same logical layer catalog")
         for panel, entry in zip(layout.panels, entries):
             source = entry.source
             intrinsic = inspect_svg_source(source)
@@ -147,9 +151,7 @@ def render_kaleidocycle(states, placement, *, tetrahedron_count=6):
                 x0, y0, x1, y1 = bounds(panel.canvas_polygon)
                 if abs(width - (x1 - x0)) > 1e-7 or abs(height - (y1 - y0)) > 1e-7:
                     raise ValueError("source viewport differs from prepared panel")
-                local_width = max(x for x, y in polygon_px) - min(
-                    x for x, y in polygon_px
-                )
+                local_width = max(x for x, y in polygon_px) - min(x for x, y in polygon_px)
                 geometry.scale(local_width / width)
                 geometry.translate(tx, ty)
                 geometry.lines = clip_line_collection(geometry.lines, polygon_px)
@@ -178,8 +180,7 @@ def render_kaleidocycle(states, placement, *, tetrahedron_count=6):
                     "state": state,
                     "source_sha256": _digest(source),
                     "polygon_mm": polygon_mm,
-                    "source_manifest_sha256": _digest(bundle / "design.json"),
-                    "handoff_sha256": _digest(bundle / "layout-handoff.json"),
+                    **collection_provenance(bundle),
                 }
             )
     return root, catalog, records, protected
@@ -231,9 +232,7 @@ def write_kaleidocycle(config_path, output_dir, *, overwrite=False):
             f"{{{SVG_NS}}}path",
             {
                 "d": "M "
-                + " L ".join(
-                    f"{x * MM_TO_PX:.17g},{y * MM_TO_PX:.17g}" for x, y in guide.points
-                )
+                + " L ".join(f"{x * MM_TO_PX:.17g},{y * MM_TO_PX:.17g}" for x, y in guide.points)
                 + (" Z" if guide.closed else ""),
                 "fill": "none",
                 "stroke": "black",

@@ -10,9 +10,7 @@ MAX_BYTES = 16 * 1024 * 1024
 
 
 def json_bytes(value):
-    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode(
-        "utf-8"
-    )
+    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
 
 
 def read_json(path):
@@ -49,8 +47,7 @@ def parse_json_bytes(data):
 def check_destination(destination, protected=()):
     raw = Path(destination).absolute()
     if any(
-        p.is_symlink() or getattr(p, "is_junction", lambda: False)()
-        for p in (raw, *raw.parents)
+        p.is_symlink() or getattr(p, "is_junction", lambda: False)() for p in (raw, *raw.parents)
     ):
         raise ValueError("output path cannot traverse symlinks/junctions")
     dest = raw.resolve()
@@ -58,11 +55,7 @@ def check_destination(destination, protected=()):
         raise ValueError("output cannot be a filesystem root")
     for original in protected:
         p = Path(original).resolve()
-        if (
-            p == dest
-            or p.is_relative_to(dest)
-            or (p.is_dir() and dest.is_relative_to(p))
-        ):
+        if p == dest or p.is_relative_to(dest) or (p.is_dir() and dest.is_relative_to(p)):
             raise ValueError("output must not overlap original inputs")
     return dest
 
@@ -79,8 +72,28 @@ def _remove_owned(path, parent):
         shutil.rmtree(path)
 
 
-def atomic_directory(destination, build, *, overwrite=False, protected=()):
-    dest = check_destination(destination, protected)
+def _rename_no_replace(source, destination):
+    if os.name == "nt":
+        source.rename(destination)  # Windows rename never replaces an existing target.
+        return
+    import ctypes
+    import errno
+    import sys
+
+    if sys.platform != "linux":
+        raise OSError("atomic no-replace publication requires Windows or Linux")
+    library = ctypes.CDLL(None, use_errno=True)
+    rename = library.renameat2
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1):
+        code = ctypes.get_errno()
+        if code == errno.EEXIST:
+            raise FileExistsError(code, os.strerror(code), str(destination))
+        raise OSError(code, os.strerror(code), str(destination))
+
+
+def _check_existing(dest, overwrite):
     if dest.exists() and (not overwrite or not dest.is_dir()):
         raise ValueError("output exists; explicit overwrite required")
     if dest.exists() and not any(
@@ -95,23 +108,30 @@ def atomic_directory(destination, build, *, overwrite=False, protected=()):
         )
     ):
         raise ValueError("overwrite requires a recognized artwork export directory")
+
+
+def atomic_directory(destination, build, *, overwrite=False, protected=()):
+    dest = check_destination(destination, protected)
+    _check_existing(dest, overwrite)
     dest.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".artwork-stage-", dir=dest.parent))
     backup = None
     committed = False
     try:
         build(stage)
+        check_destination(dest, protected)
+        _check_existing(dest, overwrite)
         if dest.exists():
             backup = Path(tempfile.mkdtemp(prefix=".artwork-backup-", dir=dest.parent))
             backup.rmdir()
-            if (
-                backup.resolve().parent != dest.parent
-                or dest.resolve().parent != dest.parent
-            ):
+            if backup.resolve().parent != dest.parent or dest.resolve().parent != dest.parent:
                 raise ValueError("unsafe rename target")
             os.replace(dest, backup)
         try:
-            os.replace(stage, dest)
+            if overwrite:
+                os.replace(stage, dest)
+            else:
+                _rename_no_replace(stage, dest)
             committed = True
         except BaseException:
             if backup is not None:

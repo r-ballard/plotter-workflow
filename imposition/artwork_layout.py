@@ -34,11 +34,7 @@ def _thaw(value):
 
 
 def finite(value, name):
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not math.isfinite(value)
-    ):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         raise ValueError(f"{name} must be finite numeric data")
     return float(value)
 
@@ -117,9 +113,7 @@ class PanelLayout:
         x0, y0, x1, y1 = bounds(self.crop_polygon)
         if not (cx0 <= x0 < x1 <= cx1 and cy0 <= y0 < y1 <= cy1):
             raise ValueError("crop lies outside canvas")
-        object.__setattr__(
-            self, "assembled_matrix", checked_matrix(self.assembled_matrix)
-        )
+        object.__setattr__(self, "assembled_matrix", checked_matrix(self.assembled_matrix))
         object.__setattr__(self, "binding", _freeze(dict(self.binding)))
 
 
@@ -164,9 +158,7 @@ def resolve_booklet_spread(*, sheet_size, pages, margin_mm, gutter_mm):
     """Compatibility entry point for object-backed reading-spread composition."""
     from .booklet_artwork import resolve_booklet_spread as resolve
 
-    return resolve(
-        sheet_size=sheet_size, pages=pages, margin_mm=margin_mm, gutter_mm=gutter_mm
-    )
+    return resolve(sheet_size=sheet_size, pages=pages, margin_mm=margin_mm, gutter_mm=gutter_mm)
 
 
 def layout_dict(layout):
@@ -175,14 +167,14 @@ def layout_dict(layout):
         "units": layout.units,
         "window": list(layout.window),
         "validation_status": layout.validation_status,
-        "settings": dict(layout.settings),
+        "settings": _thaw(layout.settings),
         "panels": [
             {
                 "panel_id": p.panel_id,
                 "canvas_polygon": p.canvas_polygon,
                 "crop_polygon": p.crop_polygon,
                 "assembled_matrix": p.assembled_matrix,
-                "binding": dict(p.binding),
+                "binding": _thaw(p.binding),
             }
             for p in layout.panels
         ],

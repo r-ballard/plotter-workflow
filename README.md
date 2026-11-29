@@ -6,6 +6,10 @@ placement, booklet and cootie-catcher imposition, pen assignment, conversion,
 and transport. [`viz_virtualserver`](https://github.com/r-ballard/viz_virtualserver)
 can produce neutral design bundles for this workflow.
 
+The [artwork handoff guide](docs/how-to/assembled-artwork-handoff.md) covers
+restoring generated layout crops and preparing independently supplied neutral
+surfaces into one audited asset collection without running a generator.
+
 Cassette inserts support verified Standard Cassette 3–8-panel formats and the
 original NAC eight-panel format, with front-only, back-only, or two-sided artwork.
 Use the [J-card workflow and complete JSON examples](docs/how-to/cassette-jcard.md)

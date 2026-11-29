@@ -11,7 +11,6 @@ from logical_layer_contract import (
     validate_surface_against_manifest,
 )
 
-from .artwork_bindings import build_layout_bindings
 from .artwork_export import (
     SVG_NS,
     layout_generation_mode,
@@ -23,7 +22,6 @@ from .artwork_export import (
 )
 from .artwork_io import (
     MAX_BYTES,
-    atomic_directory,
     check_destination,
     json_bytes,
     parse_json_bytes,
@@ -31,6 +29,7 @@ from .artwork_io import (
 )
 from .artwork_layout import bounds, parse_layout
 from .artwork_replay_v1 import replay_v1_job
+from .prepared_assets import publish_prepared_assets
 from .source import inspect_svg_source
 
 
@@ -68,20 +67,16 @@ def _validate_v2_bindings(layout, request):
     if "surfaces" in request:
         validate_surface_bindings(layout, request["surfaces"])
     for key in ("domains", "composition_transforms"):
-        if (key in geometry) != (key in request) or json_bytes(
-            geometry.get(key)
-        ) != json_bytes(request.get(key)):
+        if (key in geometry) != (key in request) or json_bytes(geometry.get(key)) != json_bytes(
+            request.get(key)
+        ):
             raise ValueError(f"handoff {key} differs from resolved layout")
     panel_ids = {panel.panel_id for panel in layout.panels}
     passes = request.get("passes")
     if not isinstance(passes, list) or not passes:
         raise ValueError("handoff requires artwork passes")
     for design_pass in passes:
-        targets = (
-            design_pass.get("target_domain_ids")
-            if isinstance(design_pass, dict)
-            else None
-        )
+        targets = design_pass.get("target_domain_ids") if isinstance(design_pass, dict) else None
         if (
             not isinstance(targets, list)
             or not targets
@@ -92,15 +87,9 @@ def _validate_v2_bindings(layout, request):
         source_targets = panel_ids.intersection(targets)
         if set(targets) - panel_ids and not design_pass.get("depends_on"):
             raise ValueError("handoff target outside layout has no dependency")
-        if (
-            source_targets
-            and mode == "shared"
-            and len(source_targets) != len(set(targets))
-        ):
+        if source_targets and mode == "shared" and len(source_targets) != len(set(targets)):
             raise ValueError("shared handoff requires placed source targets")
-        intent = layout_pass_composition(
-            layout, mode=mode if source_targets else "independent"
-        )
+        intent = layout_pass_composition(layout, mode=mode if source_targets else "independent")
         if json_bytes(design_pass.get("composition")) != json_bytes(intent):
             raise ValueError("handoff pass composition differs from resolved layout")
 
@@ -158,11 +147,7 @@ def _parse_handoff(data):
 
 
 def _restore_svg(data, panel, source):
-    if (
-        len(data) > MAX_BYTES
-        or b"<!DOCTYPE" in data.upper()
-        or b"<!ENTITY" in data.upper()
-    ):
+    if len(data) > MAX_BYTES or b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
         raise ValueError("unsupported or oversized SVG input")
     from scripts.booklet_impose import _validate_neutral_renderables
 
@@ -176,17 +161,11 @@ def _restore_svg(data, panel, source):
     if (
         canvas is None
         or len(canvas.polygon) != len(expected)
-        or any(
-            abs(a - b) > 1e-7
-            for p, q in zip(canvas.polygon, expected)
-            for a, b in zip(p, q)
-        )
+        or any(abs(a - b) > 1e-7 for p, q in zip(canvas.polygon, expected) for a, b in zip(p, q))
     ):
         raise ValueError("producer intrinsic canvas does not match rebased layout crop")
     view = root.get("viewBox", "").split()
-    if len(view) != 4 or any(
-        abs(float(a) - b) > 1e-7 for a, b in zip(view, (0, 0, cw, ch))
-    ):
+    if len(view) != 4 or any(abs(float(a) - b) > 1e-7 for a, b in zip(view, (0, 0, cw, ch))):
         raise ValueError("producer viewport differs from expected crop")
     cx0, cy0, cx1, cy1 = bounds(panel.canvas_polygon)
     width = cx1 - cx0
@@ -219,9 +198,7 @@ def _restore_svg(data, panel, source):
         if group.get("data-viz-layer-id") is None:
             continue
         original_attrs = {
-            k: group.attrib.pop(k)
-            for k in ("transform", "clip-path")
-            if k in group.attrib
+            k: group.attrib.pop(k) for k in ("transform", "clip-path") if k in group.attrib
         }
         content = list(group)
         for child in content:
@@ -233,9 +210,7 @@ def _restore_svg(data, panel, source):
         original = ET.SubElement(translation, f"{{{SVG_NS}}}g", original_attrs)
         for child in content:
             original.append(child)
-    metadata = ET.SubElement(
-        root, f"{{{SVG_NS}}}metadata", {"id": "layout-return-provenance"}
-    )
+    metadata = ET.SubElement(root, f"{{{SVG_NS}}}metadata", {"id": "layout-return-provenance"})
     metadata.text = json_bytes(
         {
             "adapter": "plotter-workflow/assembled-artwork-assets/v1",
@@ -267,7 +242,7 @@ def prepare_layout_assets(*, producer_bundle, handoff, output_dir, overwrite=Fal
     if (
         len(records) != len(expected_ids)
         or {r.get("domain_id") for r in records} != expected_ids
-        or {r.get("surface_id") for r in records} != expected_ids
+        or any(r.get("surface_id") != r.get("domain_id") for r in records)
     ):
         raise ValueError("producer surfaces do not map one-to-one to layout panels")
     surfaces = {r["domain_id"]: r for r in records}
@@ -277,9 +252,7 @@ def prepare_layout_assets(*, producer_bundle, handoff, output_dir, overwrite=Fal
         record = surfaces[panel.panel_id]
         relative = f"surfaces/{panel.panel_id}.svg"
         if record["path"] != relative:
-            raise ValueError(
-                "producer surface path differs from explicit panel binding"
-            )
+            raise ValueError("producer surface path differs from explicit panel binding")
         source = (bundle / relative).resolve()
         if (
             not source.is_relative_to(bundle)
@@ -295,47 +268,20 @@ def prepare_layout_assets(*, producer_bundle, handoff, output_dir, overwrite=Fal
         new_record = copy.deepcopy(record)
         new_record["sha256"] = hashlib.sha256(data).hexdigest()
         prepared.append((relative, data, new_record))
-    derivative = {
-        "schema": "plotter-workflow/assembled-artwork-assets/v1",
-        "schema_version": 1,
-        "logical_layer_contract": manifest.raw["logical_layer_contract"],
-        "logical_layers": manifest.raw["logical_layers"],
-        "surfaces": [r for _, _, r in prepared],
-        "adapter_provenance": {
+    return publish_prepared_assets(
+        layout=layout,
+        prepared=prepared,
+        catalog=manifest.raw["logical_layers"],
+        contract=manifest.raw["logical_layer_contract"],
+        provenance={
             "producer_design_sha256": hashlib.sha256(audit_data).hexdigest(),
             "handoff_sha256": hashlib.sha256(handoff_data).hexdigest(),
             "layout_profile": layout.profile_id,
             "validation_status": layout.validation_status,
         },
-    }
-
-    def write(stage):
-        (stage / "surfaces").mkdir()
-        for name, data, _ in prepared:
-            (stage / name).write_bytes(data)
-        (stage / "producer-design.json").write_bytes(audit_data)
-        (stage / "layout-handoff.json").write_bytes(handoff_data)
-        (stage / "design.json").write_bytes(json_bytes(derivative))
-        bindings = build_layout_bindings(
-            layout, {p.panel_id: f"surfaces/{p.panel_id}.svg" for p in layout.panels}
-        )
-        (stage / "bindings.json").write_bytes(json_bytes(bindings))
-        (stage / "asset-preparation.json").write_bytes(
-            json_bytes(
-                {
-                    "schema_version": 1,
-                    "adapter": derivative["schema"],
-                    "provenance": derivative["adapter_provenance"],
-                    "panels": report["panels"],
-                    "complete_imposition_manifest": bindings["complete"],
-                }
-            )
-        )
-        staged_manifest = load_logical_layer_manifest(stage / "design.json")
-        for name, _, _ in prepared:
-            validate_surface_against_manifest(stage / name, staged_manifest)
-            inspect_svg_source(stage / name)
-
-    return atomic_directory(
-        output_dir, write, overwrite=overwrite, protected=(bundle, handoff)
+        source_files={"producer-design.json": audit_data, "layout-handoff.json": handoff_data},
+        panel_records=report["panels"],
+        output_dir=output_dir,
+        overwrite=overwrite,
+        protected=(bundle, handoff),
     )

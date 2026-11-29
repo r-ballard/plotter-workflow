@@ -12,9 +12,9 @@ from .native_artwork import (
     NativeFragment,
     PreparedNativeFace,
     _retained_vertices,
-    digest,
 )
 from .objects.kaleidocycle import Kaleidocycle
+from .prepared_sources import collection_provenance
 from .sheet_packing.model import number
 
 
@@ -63,9 +63,7 @@ def prepare_native_kaleidocycle(request):
                         layer_id,
                         wrapper.get("data-imposed-slot"),
                         ET.tostring(geometry, encoding="utf-8"),
-                        _retained_vertices(
-                            counter, width * MM_TO_PX, height * MM_TO_PX
-                        ),
+                        _retained_vertices(counter, width * MM_TO_PX, height * MM_TO_PX),
                     )
                 )
     return PreparedNativeFace(
@@ -83,9 +81,7 @@ def prepare_native_kaleidocycle(request):
                 "states": [
                     {
                         "state": state,
-                        "source_manifest_sha256": digest(path / "design.json"),
-                        "handoff_sha256": digest(path / "layout-handoff.json"),
-                        "producer_design_sha256": digest(path / "producer-design.json"),
+                        **collection_provenance(path),
                     }
                     for state, path in request.states
                 ],

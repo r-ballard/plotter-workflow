@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "assignments": [
+    {
+      "page": 1,
+      "generation": 0,
+      "surface_id": "paper"
+    },
+    {
+      "page": 2,
+      "generation": 1,
+      "surface_id": "paper"
+    },
+    {
+      "page": 3,
+      "generation": 2,
+      "surface_id": "paper"
+    },
+    {
+      "page": 4,
+      "generation": 3,
+      "surface_id": "paper"
+    },
+    {
+      "page": 5,
+      "generation": 4,
+      "surface_id": "paper"
+    },
+    {
+      "page": 6,
+      "generation": 5,
+      "surface_id": "paper"
+    },
+    {
+      "page": 7,
+      "generation": 6,
+      "surface_id": "paper"
+    },
+    {
+      "page": 8,
+      "generation": 7,
+      "surface_id": "paper"
+    }
+  ]
+}

@@ -14,6 +14,10 @@ The [CA calibration pack](docs/how-to/ca-calibration.md) prepares shared-source
 booklet/J-card pen and spacing coupons, offline HP-GL/preflight evidence and an
 operator measurement run sheet without sending to hardware.
 
+The [generation booklet guide](docs/how-to/generation-booklets.md) maps audited
+generation series to explicit physical pages, preserving generation zero, repeated
+sources, blanks and source proofs through normal neutral booklet imposition.
+
 Cassette inserts support verified Standard Cassette 3–8-panel formats and the
 original NAC eight-panel format, with front-only, back-only, or two-sided artwork.
 Use the [J-card workflow and complete JSON examples](docs/how-to/cassette-jcard.md)

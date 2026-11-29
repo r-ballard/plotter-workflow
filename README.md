@@ -10,6 +10,10 @@ The [artwork handoff guide](docs/how-to/assembled-artwork-handoff.md) covers
 restoring generated layout crops and preparing independently supplied neutral
 surfaces into one audited asset collection without running a generator.
 
+The [CA calibration pack](docs/how-to/ca-calibration.md) prepares shared-source
+booklet/J-card pen and spacing coupons, offline HP-GL/preflight evidence and an
+operator measurement run sheet without sending to hardware.
+
 Cassette inserts support verified Standard Cassette 3–8-panel formats and the
 original NAC eight-panel format, with front-only, back-only, or two-sided artwork.
 Use the [J-card workflow and complete JSON examples](docs/how-to/cassette-jcard.md)

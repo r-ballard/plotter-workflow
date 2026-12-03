@@ -1,0 +1,30 @@
+{
+  "schema_version": 3,
+  "policy": "explicit",
+  "slots": [
+    {
+      "slot": 1,
+      "label": "Sakura Pigma Micron 05 (nominal 0.45 mm)",
+      "tool": "fineliner",
+      "color": "black"
+    }
+  ],
+  "passes": [
+    {
+      "id": "review",
+      "assignments": [
+        {
+          "layer_ids": [
+            "ca-outline",
+            "ca-connection",
+            "ca-fill"
+          ],
+          "physical_slot": 1
+        }
+      ]
+    }
+  ],
+  "omitted_layers": [],
+  "repeated_layers": [],
+  "notes": "Single-pen review example using the existing schema-3 pen plan. Slot1 is an explicit proposed carriage assignment, not detected hardware. Nominal width0.45mm is not a measured width. Match the loaded pen and paper before any physical run."
+}

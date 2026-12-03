@@ -1,0 +1,13 @@
+# HAR-226 neutral Letter grid validation
+
+Approved user design implemented in imposition/neutral_grid.py and scripts/impose_artwork_grid.py. Exactly16 audited neutral sources, fixed Letter portrait4x4,44mm declared viewport fitting, row-major centring, downscale-only overrides, strict catalog union and blank registration. Source fragments render from hash-verified byte snapshots via an optional data argument to the existing booklet loader; existing callers retain default behavior. Output is atomic/fresh and protects source directories. Preview guides/text are separate from plot artwork. Selected source snapshots/replay input are archived.
+
+Tests observed RED before module implementation and GREEN afterward. One fresh final review found an Important nonzero-viewBox matrix audit error. Regression observed RED; fixed original-coordinate matrix by subtracting scaled viewport origin while retaining rendered viewport normalisation. Final focused15cases pass. No second review.
+
+Final affected gate:242passed,1skipped in3.61s. Scope: grid, independent assets, generation/booklet, source/logical-layer contracts, preserved physical layout, pen-plan examples/v3 and preflight. Skip: tests/test_generation_booklet.py286 lacks Windows file-symlink privilege; the resolved-boundary case runs separately. Ruff and whitespace checks pass. No full suite or CI claim.
+
+Actual producer sixteen-sample study consumed successfully: all16nonblank and distinct source geometries;16centres numerically verified. Final output/s9 plotSVG/preview are byte-identical to inspected/preflighted output/s8 (and original inspected s7). Output/s8 contains39hashed files,2,088,653inventoried bytes; all hashes verified. Replay from archived sources output/s8-replay reproduced the plotSVG byte-for-byte. Selected source audits may reference unselected surfaces that were not copied; replay selects only the archived surface.
+
+Actual sheet converted to output/s8/hpgl/sheet.review.hpgl using existing schema3 plan mapping all3roles to proposed slot1 Micron05nominal0.45mm. HPGLSHA2561a55af1da5e518a2e293317809571d9daca7c1501501d056f18c78c79ebab4b2. Softwarepreflight penplanPASS/placementPASS/tool documentationPASS; force unmanaged. No serial or hardware send. The existing centred Letter device profile has landscape machine axes; installed vpype rotates portrait geometry90degrees without scaling. Source and review remain portraitLetter.
+
+Actual fixed-scale0/1/3/6 source series also passed the ordinary eight-page generation-booklet consumer. Producer evidence and command guide: viz_virtualserver/docs/validation/2026-12-03-ca-flash-sheet.md and docs/how-to/ca-flash-sheet.md. PhysicalHAR211 remainsBacklog;HAR212deferred. No default geometry/pen-system or dependency changes.

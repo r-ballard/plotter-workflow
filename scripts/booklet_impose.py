@@ -499,8 +499,8 @@ class _NeutralGeometry:
         })
 
 
-def _neutral_fragments(path: Path, page: int, quantization: float):
-    source = ET.parse(path).getroot()
+def _neutral_fragments(path: Path, page: int, quantization: float, *, data: bytes | None = None):
+    source = ET.fromstring(data) if data is not None else ET.parse(path).getroot()
     _validate_neutral_renderables(source, path)
     for group in source:
         layer_id = group.get("data-viz-layer-id")

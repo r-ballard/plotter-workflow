@@ -40,18 +40,29 @@ from previews. No transport or pen assignment changes.
 
 ## Execution
 
-- [ ] Write protected math check and integration regressions; establish RED.
-- [ ] Commit clean scoped source/brief/checks, submit one finite local queue job
+- [x] Write protected math check and integration regressions; establish RED.
+- [x] Commit clean scoped source/brief/checks, submit one finite local queue job
   under current qualified Strata768k; keep standalone shutdown and resource guard.
-- [ ] Independently review candidate/check hashes in readonly/no-network Docker;
+- [x] Independently review candidate/check hashes in readonly/no-network Docker;
   integrate accepted one-file diff only. Retain failed outcomes and correction cost.
-- [ ] Implement common policy adapter, writer/packing/config/CLI wiring, tests/docs.
-- [ ] Run affected scope and visual/conversion checks, independent final review.
-- [ ] Record parent/worker review telemetry with append-verified session boundaries;
+- [x] Implement common policy adapter, writer/packing/config/CLI wiring, tests/docs.
+- [x] Run affected scope and visual/conversion checks, independent final review.
+- [x] Record parent/worker review telemetry with append-verified session boundaries;
   report uncovered phases/billing and avoid savings without a matched baseline.
-- [ ] Stop owned engines, preserve STOP and artifacts, push ready PRs without merge.
+- [x] Stop owned engines, preserve STOP and artifacts, push ready PRs without merge.
 
 Local model execution stays serial on one slot. Frontier scoping/docs may overlap
 where independent; first production pilot uses a clear dependency sequence for
 attribution, not a rule to serialize all future agent work. Runtime sandbox remains
 the merged local-llm worker. Test candidate only inside readonly, nonroot containers.
+
+## Completion evidence
+
+Local original passed registered checks but failed independent subclass review. One
+frontier correction changed exactly three type checks; original and final hashes
+retained. Final affected scope302 passed, protected oracle7 passed, scoped Ruff clean
+with Windows EXE002 bind-mode exception. Six old/full SVG byte comparisons passed;
+real cached Truchet assets converted offline in all modes with equal art geometry.
+Off requires the explicit artwork-only plan because inactive assignments remain
+rejected. Both engines stopped and STOP retained. See validation report and HAR267
+receipts; final review ready, no hardware or savings claim.

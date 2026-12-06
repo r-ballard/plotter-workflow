@@ -157,7 +157,7 @@ Use `--viz-python PATH` to select a different producer environment. An existing
 recognized sample directory requires `--overwrite`; unrelated destinations are
 refused. Keep the output outside the producer repository.
 
-Each sample exports four A–D handoffs, runs the producer, validates returned
+Each sample exports four Aâ€“D handoffs, runs the producer, validates returned
 assets, and imposes all 32 panels. All states share the same three artwork
 layers, including empty fill layers in curves-only samples. Glue tabs stay blank.
 The lightly filled recipe bounds its physical pen and clearance settings across
@@ -166,7 +166,7 @@ the affine panel maps for a nominal 0.3 mm pen.
 `sheet-artwork/sheet-001/front/design.svg` contains the three nets without
 construction guides; `sheet-proof/sheet-001/front/design.svg` includes separate
 cut and fold layers. The Letter landscape sheet uses 5 mm margins and gutters.
-Each occupied net is 213.531 × 65.30 mm, including glue tabs. Print at 100%.
+Each occupied net is 213.531 Ã— 65.30 mm, including glue tabs. Print at 100%.
 Individual nets, recipes, producer bundles, handoffs, and packing audits remain
 under the output directory; `samples.json` records completion.
 
@@ -176,3 +176,7 @@ described above. Guide layers do not distinguish mountain and valley folds.
 
 For the complete DPX-3300 command sequence, use
 [Plot the three triangular Truchet kaleidocycles](plot-triangular-kaleidocycles.md).
+# Construction guide visibility
+
+See [guide modes](guide-modes.md) for opt-in minimal vertex marks or guide-free
+output. Full guides remain the default; artwork scale and placement are preserved.

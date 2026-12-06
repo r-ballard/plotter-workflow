@@ -1,0 +1,228 @@
+{
+  "schema_version": "har267-frontier-attribution/v1",
+  "phases": [
+    {
+      "phase": "scope-specification-and-shared-setup",
+      "actor": "parent",
+      "receipt": {
+        "schema_version": "frontier-usage/v1",
+        "session_id": "01a246e4-012a-77f3-bc0e-dcbf15cd6e8b",
+        "source_format": "codex-rollout-jsonl",
+        "models": [
+          "gpt-6.1-sol"
+        ],
+        "counters": {
+          "input_tokens": 3982167,
+          "cached_input_tokens": 3691392,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11613,
+          "reasoning_output_tokens": 4254,
+          "total_tokens": 3993780
+        },
+        "billing_usd": null,
+        "interval": [
+          19781607,
+          20233969
+        ],
+        "before_prefix_sha256": "e5ff964142f2404c8aa19347aa4c013b657eb1afe39bccbe471a88b0e8309736",
+        "after_prefix_sha256": "cc528ad2bbfd8b0cb0733075e267fd2546778a73fa22b864f9bce7ffb5e60c00",
+        "scope": "verified append-only checkpoint delta",
+        "append_only_verified": true
+      }
+    },
+    {
+      "phase": "local-handoff-and-zero-call-helper-repair",
+      "actor": "parent",
+      "receipt": {
+        "schema_version": "frontier-usage/v1",
+        "session_id": "01a246e4-012a-77f3-bc0e-dcbf15cd6e8b",
+        "source_format": "codex-rollout-jsonl",
+        "models": [
+          "gpt-6.1-sol"
+        ],
+        "counters": {
+          "input_tokens": 543969,
+          "cached_input_tokens": 541568,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2336,
+          "reasoning_output_tokens": 1069,
+          "total_tokens": 546305
+        },
+        "billing_usd": null,
+        "interval": [
+          20233969,
+          20269457
+        ],
+        "before_prefix_sha256": "cc528ad2bbfd8b0cb0733075e267fd2546778a73fa22b864f9bce7ffb5e60c00",
+        "after_prefix_sha256": "2da90f6ed354d6965c267f5ceed83be5a6a20572eeb871959c7009a3385dceb5",
+        "scope": "verified append-only checkpoint delta",
+        "append_only_verified": true
+      }
+    },
+    {
+      "phase": "frontier-integration-and-one-review-correction",
+      "actor": "parent",
+      "receipt": {
+        "schema_version": "frontier-usage/v1",
+        "session_id": "01a246e4-012a-77f3-bc0e-dcbf15cd6e8b",
+        "source_format": "codex-rollout-jsonl",
+        "models": [
+          "gpt-6.1-sol"
+        ],
+        "counters": {
+          "input_tokens": 4306316,
+          "cached_input_tokens": 4293120,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11152,
+          "reasoning_output_tokens": 4438,
+          "total_tokens": 4317468
+        },
+        "billing_usd": null,
+        "interval": [
+          20269457,
+          20535245
+        ],
+        "before_prefix_sha256": "2da90f6ed354d6965c267f5ceed83be5a6a20572eeb871959c7009a3385dceb5",
+        "after_prefix_sha256": "07787618dd10cb9930cacab08e097324679da9528ea900105a6ebf4233b5af94",
+        "scope": "verified append-only checkpoint delta",
+        "append_only_verified": true
+      }
+    },
+    {
+      "phase": "verification-and-visual-conversion",
+      "actor": "parent",
+      "receipt": {
+        "schema_version": "frontier-usage/v1",
+        "session_id": "01a246e4-012a-77f3-bc0e-dcbf15cd6e8b",
+        "source_format": "codex-rollout-jsonl",
+        "models": [
+          "gpt-6.1-sol"
+        ],
+        "counters": {
+          "input_tokens": 7505073,
+          "cached_input_tokens": 7485184,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 21047,
+          "reasoning_output_tokens": 10929,
+          "total_tokens": 7526120
+        },
+        "billing_usd": null,
+        "interval": [
+          20535245,
+          21810919
+        ],
+        "before_prefix_sha256": "07787618dd10cb9930cacab08e097324679da9528ea900105a6ebf4233b5af94",
+        "after_prefix_sha256": "6af527dcc5cc4143004d318f3455ef9e43f6cce18ea1c29552e64caae44bfd81",
+        "scope": "verified append-only checkpoint delta",
+        "append_only_verified": true
+      }
+    },
+    {
+      "phase": "reporting-through-current-capture",
+      "actor": "parent",
+      "receipt": {
+        "schema_version": "frontier-usage/v1",
+        "session_id": "01a246e4-012a-77f3-bc0e-dcbf15cd6e8b",
+        "source_format": "codex-rollout-jsonl",
+        "models": [
+          "gpt-6.1-sol"
+        ],
+        "counters": {
+          "input_tokens": 2355101,
+          "cached_input_tokens": 2353152,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11272,
+          "reasoning_output_tokens": 5747,
+          "total_tokens": 2366373
+        },
+        "billing_usd": null,
+        "interval": [
+          21810919,
+          22420809
+        ],
+        "before_prefix_sha256": "6af527dcc5cc4143004d318f3455ef9e43f6cce18ea1c29552e64caae44bfd81",
+        "after_prefix_sha256": "0bfaff08f803fda1fd7925fb074ff0a5d31bcf9b38fc43ed813cb73fe5f75b31",
+        "scope": "verified append-only checkpoint delta",
+        "append_only_verified": true
+      }
+    },
+    {
+      "phase": "skill-scoping-worker",
+      "actor": "skill-scoping-worker",
+      "receipt": {
+        "schema_version": "frontier-usage/v1",
+        "session_id": "01a24c2d-4593-7072-b1e0-6de4287cf4ed",
+        "source_format": "codex-rollout-jsonl",
+        "source_name": "rollout-2026-12-06T11-26-05-01a24c2d-4593-7072-b1e0-6de4287cf4ed.jsonl",
+        "prefix_bytes": 397473,
+        "prefix_sha256": "8c280f33bd72ef64d68ee313efaa76ca9d7ec4e3fc95058b902503b041dfcf1e",
+        "captured_at": "2026-12-06T16:53:47.104718+00:00",
+        "observed_at": "2026-12-06T16:27:41.725Z",
+        "models": [
+          "gpt-6.1-sol"
+        ],
+        "usage_observations": 13,
+        "partial_tail_ignored": false,
+        "counters": {
+          "input_tokens": 419830,
+          "cached_input_tokens": 395776,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3144,
+          "reasoning_output_tokens": 132,
+          "total_tokens": 422974
+        },
+        "reasoning_already_in_output": true,
+        "billing_usd": null,
+        "scope": "cumulative session observation; not sum of events"
+      }
+    },
+    {
+      "phase": "independent-reviewer",
+      "actor": "independent-reviewer",
+      "receipt": {
+        "schema_version": "frontier-usage/v1",
+        "session_id": "01a24c33-a9ae-7382-8b97-ed7a13e403f4",
+        "source_format": "codex-rollout-jsonl",
+        "source_name": "rollout-2026-12-06T11-33-04-01a24c33-a9ae-7382-8b97-ed7a13e403f4.jsonl",
+        "prefix_bytes": 613680,
+        "prefix_sha256": "437167b14f5427cdf8a611e6757f291cc3859cb2d2653a6894222aa23dad6fb0",
+        "captured_at": "2026-12-06T16:53:47.111860+00:00",
+        "observed_at": "2026-12-06T16:52:27.935Z",
+        "models": [
+          "gpt-6.1-sol"
+        ],
+        "usage_observations": 40,
+        "partial_tail_ignored": false,
+        "counters": {
+          "input_tokens": 1503844,
+          "cached_input_tokens": 1458048,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4897,
+          "reasoning_output_tokens": 265,
+          "total_tokens": 1508741
+        },
+        "reasoning_already_in_output": true,
+        "billing_usd": null,
+        "scope": "cumulative session observation; not sum of events"
+      }
+    }
+  ],
+  "observed_totals": {
+    "input_tokens": 20616300,
+    "cached_input_tokens": 20218240,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 65461,
+    "reasoning_output_tokens": 26834,
+    "total_tokens": 20681761
+  },
+  "scope": "Actual parent checkpoints from before user HAR188/HAR267 request through capture; complete observed skill/reviewer sessions through their current prefixes. Shared parent work not arbitrarily split. No overlapping ranges counted.",
+  "gaps": [
+    "Final delivery/chat and later operations after the last observed counter are outside capture.",
+    "Automatic approval-review usage is not independently attributable from these receipts.",
+    "No matched frontier-only production implementation baseline; no savings calculation."
+  ],
+  "billing_usd": null,
+  "savings_percent": null,
+  "cached_input_is_subset": true,
+  "reasoning_not_added_to_output": true
+}

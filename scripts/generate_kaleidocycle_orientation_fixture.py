@@ -15,6 +15,7 @@ from imposition.artwork_export import SVG_NS, write_layout_export
 from imposition.artwork_io import atomic_directory, json_bytes, read_json
 from imposition.artwork_layout import affine
 from imposition.artwork_return import prepare_layout_assets
+from imposition.guides import validate_guide_options
 from imposition.kaleidocycle_artwork import resolve_kaleidocycle_state
 from imposition.kaleidocycle_impose import write_kaleidocycle
 from scripts.generate_cootie_orientation_fixture import _glyph_path
@@ -186,7 +187,16 @@ def _reference(layout, artwork):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def generate_fixture(output_dir, *, width_mm=240, tetrahedron_count=6, overwrite=False):
+def generate_fixture(
+    output_dir,
+    *,
+    width_mm=240,
+    tetrahedron_count=6,
+    overwrite=False,
+    guide_mode="full",
+    guide_mark_mm=1.0,
+):
+    guide_mode, guide_mark_mm = validate_guide_options(guide_mode, guide_mark_mm)
     layouts = [
         resolve_kaleidocycle_state(
             s, width_mm=width_mm, tetrahedron_count=tetrahedron_count
@@ -220,6 +230,8 @@ def generate_fixture(output_dir, *, width_mm=240, tetrahedron_count=6, overwrite
                 "tetrahedron_count": tetrahedron_count,
                 "sheet_size": "letter",
                 "states": {},
+                "guide_mode": guide_mode,
+                "guide_mark_mm": guide_mark_mm,
             }
             for layout in layouts:
                 state = layout.settings["state"]
@@ -351,6 +363,8 @@ def generate_fixture(output_dir, *, width_mm=240, tetrahedron_count=6, overwrite
                     "schema_version": 1,
                     "fixture": "kaleidocycle-orientation/v1",
                     "width_mm": width_mm,
+                    "guide_mode": guide_mode,
+                    "guide_mark_mm": guide_mark_mm,
                     "tetrahedron_count": tetrahedron_count,
                     "status": "provisional",
                     "states": [
@@ -378,6 +392,10 @@ def main(argv=None):
     parser.add_argument("--width-mm", type=float, default=240)
     parser.add_argument("--tetrahedron-count", type=int, default=6)
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--guide-mode", choices=("full", "minimal", "off"), default="full"
+    )
+    parser.add_argument("--guide-mark-mm", type=float, default=1.0)
     args = parser.parse_args(argv)
     try:
         result = generate_fixture(
@@ -385,6 +403,8 @@ def main(argv=None):
             width_mm=args.width_mm,
             tetrahedron_count=args.tetrahedron_count,
             overwrite=args.overwrite,
+            guide_mode=args.guide_mode,
+            guide_mark_mm=args.guide_mark_mm,
         )
     except (ValueError, OSError, TypeError) as exc:
         parser.error(str(exc))

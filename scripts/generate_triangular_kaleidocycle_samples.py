@@ -16,6 +16,7 @@ if __package__ in (None, ""):
 from imposition.artwork_export import write_layout_export
 from imposition.artwork_io import check_destination, json_bytes
 from imposition.artwork_return import prepare_layout_assets
+from imposition.guides import validate_guide_options
 from imposition.kaleidocycle_artwork import resolve_kaleidocycle_state
 from imposition.kaleidocycle_impose import write_kaleidocycle
 from imposition.sheet_packing.config import load_packing_config
@@ -88,7 +89,16 @@ def build_recipe(style, state, layout):
     }
 
 
-def generate_samples(output_dir, *, viz_repo, viz_python, overwrite=False):
+def generate_samples(
+    output_dir,
+    *,
+    viz_repo,
+    viz_python,
+    overwrite=False,
+    guide_mode="full",
+    guide_mark_mm=1.0,
+):
+    guide_mode, guide_mark_mm = validate_guide_options(guide_mode, guide_mark_mm)
     viz_repo = Path(viz_repo).resolve()
     viz_python = Path(viz_python).resolve()
     output = check_destination(output_dir, (viz_repo,))
@@ -154,6 +164,8 @@ def generate_samples(output_dir, *, viz_repo, viz_python, overwrite=False):
             "width_mm": WIDTH_MM,
             "margin_mm": 5,
             "position": "top-left",
+            "guide_mode": guide_mode,
+            "guide_mark_mm": guide_mark_mm,
             "states": {s: f"{s}/assets" for s in "ABCD"},
         }
         config = folder / "kaleidocycle.json"
@@ -181,6 +193,8 @@ def generate_samples(output_dir, *, viz_repo, viz_python, overwrite=False):
                     "width_mm": WIDTH_MM,
                     "rotations": [0],
                     "guides": {"cut": guides, "fold": guides},
+                    "guide_mode": guide_mode if guides else "off",
+                    "guide_mark_mm": guide_mark_mm,
                     "states": {s: f"{style}/{s}/assets" for s in "ABCD"},
                 }
                 for style in STYLES
@@ -199,6 +213,8 @@ def generate_samples(output_dir, *, viz_repo, viz_python, overwrite=False):
         "margins_mm": [5] * 4,
         "gutter_mm": 5,
         "nominal_pen_mm": 0.3,
+        "guide_mode": guide_mode,
+        "guide_mark_mm": guide_mark_mm,
         "fold_profile_status": "provisional",
         "samples": records,
         "artwork": "sheet-artwork/sheet-001/front/design.svg",
@@ -214,6 +230,10 @@ def main(argv=None):
     parser.add_argument("--viz-python", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--guide-mode", choices=("full", "minimal", "off"), default="full"
+    )
+    parser.add_argument("--guide-mark-mm", type=float, default=1.0)
     args = parser.parse_args(argv)
     python = args.viz_python or args.viz_repo / ".venv" / (
         "Scripts/python.exe" if os.name == "nt" else "bin/python"
@@ -224,6 +244,8 @@ def main(argv=None):
             viz_repo=args.viz_repo,
             viz_python=python,
             overwrite=args.overwrite,
+            guide_mode=args.guide_mode,
+            guide_mark_mm=args.guide_mark_mm,
         )
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.error(str(error))

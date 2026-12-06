@@ -274,6 +274,8 @@ def pack_impositions(config, *, output_dir, overwrite=False):
                     "rotations": o.rotations,
                     "bleed_allowance_mm": o.bleed_allowance_mm,
                     "guides": o.guides,
+                    "guide_mode": o.guide_mode,
+                    "guide_mark_mm": o.guide_mark_mm,
                     "faces": [_source_record(o, f) for f in o.faces],
                 }
                 for o in config.objects

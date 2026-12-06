@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" width="50mm" height="30mm" data-viz-layer-contract="viz-logical-layers/v1">
+  <defs><clipPath id="canvas-clip"><rect x="0" y="0" width="100" height="60"/></clipPath></defs>
+  <g id="viz-layer-1" data-viz-layer-id="outline" data-viz-layer-ordinal="1" data-viz-layer-label="outline" clip-path="url(#canvas-clip)" fill="none" stroke="#000000" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"><path data-viz-path-id="line-1" data-viz-domain-id="study" data-viz-feature-role="line" d="M 10 15 L 90 15"/></g>
+  <g id="viz-layer-2" data-viz-layer-id="fill" data-viz-layer-ordinal="2" data-viz-layer-label="fill" clip-path="url(#canvas-clip)" fill="none" stroke="#000000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path data-viz-path-id="line-2" data-viz-domain-id="study" data-viz-feature-role="line" d="M 10 30 L 90 30"/></g>
+  <g id="viz-layer-3" data-viz-layer-id="accent" data-viz-layer-ordinal="3" data-viz-layer-label="accent" clip-path="url(#canvas-clip)" fill="none" stroke="#000000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-viz-path-id="line-3" data-viz-domain-id="study" data-viz-feature-role="line" d="M 10 45 L 90 45"/></g>
+</svg>

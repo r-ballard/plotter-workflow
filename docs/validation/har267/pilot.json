@@ -1,0 +1,56 @@
+{
+  "issue": "HAR-267",
+  "production_task": "HAR-188",
+  "date": "2026-12-06",
+  "source_base_commit": "24d425539f99c5d5ab8c8371ca632e80f71a5c47",
+  "backend": "strata",
+  "context_tokens": 786432,
+  "local_broker_status": "PASS",
+  "local_elapsed_seconds": 75.84,
+  "local_usage": {
+    "input_tokens": 46044,
+    "output_tokens": 7633,
+    "cached_read_tokens": 43120,
+    "calls": 9
+  },
+  "attempt_count": 1,
+  "original_independent_acceptance": "REJECT: three collection levels accepted list subclasses contrary to builtin-only contract",
+  "original_candidate_sha256": "8a8e30df82c47a1adf3b52e07ab7134c4dc569bd9cbe5c97b4a9e6036810a7a3",
+  "original_gate_sha256": "16295f1f4f141a59bc01c64afaefe25198364d39a273a6d734bcf433866ad1bb",
+  "final_independent_acceptance": "ACCEPT after one bounded frontier correction: exact-type checks at three collection levels",
+  "frontier_correction_rounds": 1,
+  "local_retry_for_review_correction": false,
+  "final_candidate_sha256": "433c95240fdf6d5fad78df7748f998dad7f1e45932dcfca7b4e2160c6ec7b82d",
+  "final_ast_is_original_plus_three_exact_type_checks": true,
+  "startup_seconds": 80.23499999998603,
+  "peak_gpu_memory_percent": 85.444,
+  "min_host_available_gib": 9.566,
+  "resource_threshold_breach": false,
+  "expected_normal_STOP_monitor_event": true,
+  "shutdown": {
+    "errors": [],
+    "engines": [
+      {
+        "engine": "strata",
+        "exit_code": 0
+      },
+      {
+        "engine": "llamacpp",
+        "exit_code": 0
+      }
+    ],
+    "persistent_STOP": true
+  },
+  "setup_failures": [
+    {
+      "phase": "private harness launch",
+      "error": "Nested helper used wrong repository parent; import local_queue failed",
+      "model_calls": 0,
+      "engines_started": false
+    }
+  ],
+  "comparison_baseline": null,
+  "savings_percent": null,
+  "billing_usd": null,
+  "test_image": "sha256:454d9e3e5521238dea3eb9b791385bfc16cf225a130956c271d6384902501f96"
+}

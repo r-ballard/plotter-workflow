@@ -7,6 +7,10 @@ one design three times. Generation and conversion do not send to the plotter.
 
 ## Generate and assign pens
 
+For full/minimal/off guide options, see [construction guide modes](guide-modes.md).
+Full is the existing default. Off/art-only sheets require the artwork-only example
+pen plan; normal preflight rejects assignments to inactive guide layers.
+
 ```bash
 cd /c/Users/hardcase/Documents/developer/codex-repos/plotter-workflow
 uv sync --locked

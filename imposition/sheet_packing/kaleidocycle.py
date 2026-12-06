@@ -1,5 +1,6 @@
 """Kaleidocycle native artwork and full blank-tab footprint adapter."""
 
+from ..guides import select_guides
 from ..kaleidocycle_native import prepare_native_kaleidocycle
 from ..model import ObjectPlacement, SheetSpec
 from ..objects.kaleidocycle import Kaleidocycle
@@ -24,7 +25,11 @@ def prepare_object(spec, native=None):
     footprint = ObjectFootprint(
         spec.object_id, regions, RectMM(-b, -b, w + 2 * b, h + 2 * b), spec.rotations
     )
-    guides = tuple(g for g in obj.guides(placement) if g.kind in spec.guides)
+    guides = select_guides(
+        tuple(g for g in obj.guides(placement) if g.kind in spec.guides),
+        spec.guide_mode,
+        spec.guide_mark_mm,
+    )
     return PreparedPackingObject(
         spec.object_id,
         "kaleidocycle",

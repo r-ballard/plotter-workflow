@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..artwork_layout import _freeze
+from ..guides import validate_guide_options
 from ..jcard_config import record
 from ..jcard_native import NativeFaceRequest
 from ..jcard_profiles import get_jcard_profile
@@ -28,6 +29,8 @@ class ObjectSpec:
     guides: tuple
     faces: tuple
     kind: str = "jcard"
+    guide_mode: str = "full"
+    guide_mark_mm: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -122,6 +125,8 @@ def load_packing_config(payload, *, base_dir):
                 "rotations",
                 "bleed_allowance_mm",
                 "guides",
+                "guide_mode",
+                "guide_mark_mm",
                 "front",
                 "back",
                 "width_mm",
@@ -138,6 +143,11 @@ def load_packing_config(payload, *, base_dir):
         kind = obj.get("type")
         if kind not in ("jcard", "kaleidocycle"):
             raise ValueError("object type must be jcard or kaleidocycle")
+        if kind != "kaleidocycle" and {"guide_mode", "guide_mark_mm"} & obj.keys():
+            raise ValueError("guide_mode/guide_mark_mm currently require kaleidocycle")
+        guide_mode, guide_mark_mm = validate_guide_options(
+            obj.get("guide_mode", "full"), obj.get("guide_mark_mm", 1.0)
+        )
         if (
             kind == "jcard"
             and {"width_mm", "states", "layer_map", "tetrahedron_count"} & obj.keys()
@@ -193,6 +203,8 @@ def load_packing_config(payload, *, base_dir):
                     guides,
                     (FaceSpec("front", request, mapping),),
                     kind,
+                    guide_mode,
+                    guide_mark_mm,
                 )
             )
             continue

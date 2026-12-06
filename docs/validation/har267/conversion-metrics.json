@@ -1,0 +1,102 @@
+{
+  "full": {
+    "schema_version": 1,
+    "preview_only": true,
+    "hpgl_sha256": "e9da24caf0454c0877e73387d63fd2c234da45f86ad82416c9e0aad441573321",
+    "plotter_unit_length_mm": 0.025,
+    "pen_selections": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "stroke_count": 3000,
+    "pen_down_segments": 14511,
+    "pen_up_segments": 3049,
+    "pen_down_mm": 19995.897,
+    "pen_up_mm": 11175.574,
+    "per_pen": {
+      "1": {
+        "pen_down_segments": 12339,
+        "pen_down_mm": 11000.06
+      },
+      "2": {
+        "pen_down_segments": 793,
+        "pen_down_mm": 3006.707
+      },
+      "3": {
+        "pen_down_segments": 1214,
+        "pen_down_mm": 258.677
+      },
+      "4": {
+        "pen_down_segments": 165,
+        "pen_down_mm": 5730.452
+      }
+    }
+  },
+  "minimal": {
+    "schema_version": 1,
+    "preview_only": true,
+    "hpgl_sha256": "71e9b7737659dccee5fb73b8115366fc8455972ed02fa9aa61524a721f1964df",
+    "plotter_unit_length_mm": 0.025,
+    "pen_selections": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "stroke_count": 3203,
+    "pen_down_segments": 14713,
+    "pen_up_segments": 3252,
+    "pen_down_mm": 14673.222,
+    "pen_up_mm": 12803.861,
+    "per_pen": {
+      "1": {
+        "pen_down_segments": 12339,
+        "pen_down_mm": 11000.06
+      },
+      "2": {
+        "pen_down_segments": 793,
+        "pen_down_mm": 3006.707
+      },
+      "3": {
+        "pen_down_segments": 1214,
+        "pen_down_mm": 258.677
+      },
+      "4": {
+        "pen_down_segments": 367,
+        "pen_down_mm": 407.778
+      }
+    }
+  },
+  "off": {
+    "schema_version": 1,
+    "preview_only": true,
+    "hpgl_sha256": "70be856382539effc31254d3e57c101f46caaab1df8ef20aaa3aaf4828439b5e",
+    "plotter_unit_length_mm": 0.025,
+    "pen_selections": [
+      1,
+      2,
+      3
+    ],
+    "stroke_count": 2975,
+    "pen_down_segments": 14346,
+    "pen_up_segments": 3024,
+    "pen_down_mm": 14265.444,
+    "pen_up_mm": 10163.369,
+    "per_pen": {
+      "1": {
+        "pen_down_segments": 12339,
+        "pen_down_mm": 11000.06
+      },
+      "2": {
+        "pen_down_segments": 793,
+        "pen_down_mm": 3006.707
+      },
+      "3": {
+        "pen_down_segments": 1214,
+        "pen_down_mm": 258.677
+      }
+    }
+  }
+}

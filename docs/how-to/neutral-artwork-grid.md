@@ -40,3 +40,15 @@ $env:PATH = "$PWD/.venv/Scripts;$env:PATH"
 The CA example plan maps ca-outline/ca-connection/ca-fill to proposed slot1 Micron05, nominal0.45mm. Use a compatible plan for other layer IDs. It cannot detect installed tools or measured nib width. The Letter device profile uses landscape machine axes: vpype rotates the complete portrait page90degrees without rescaling. Do not pass --landscape to misdeclare the source. No send/hardware action is included here.
 
 Use [neutral logical-layer plotting](neutral-logical-layer-plotting.md) for the existing plan/sidecar/preflight contract. CA sources and an editable sixteen-item input are produced by viz_virtualserver/scripts/prepare_ca_flash_sheet.py after the checked mixed-lattice study. Source-to-paper spacing and pen clearance must be authored for the final placement scale.
+
+For an exact offline route replay, pass the same `--routing-seed` on each
+conversion. This controls vpype's randomized closed-path starts before path
+sorting. Retain the seed with the replay recipe, along with the input SVG,
+pen plan, device configuration and vpype version. The preflight report
+still applies to the particular HP-GL file hash it records.
+
+```powershell
+& $python scripts/dpx3300_convert.py --input-dir output/review-sheet/surfaces --file sheet.svg `
+  --output-dir output/review-sheet/hpgl-seeded --page-size letter --paper-position center `
+  --margin 4mm --absolute --routing-seed 213 --pen-plan examples/penplans/ca-flash-sheet.penplan.json
+```

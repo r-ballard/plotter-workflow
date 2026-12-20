@@ -635,3 +635,29 @@ def test_sparse_neutral_svg_uses_authoritative_catalog_for_active_assignment(tmp
     outputs = convert_job(source, tmp_path / "out")
     resolved = json.loads(outputs[0].with_suffix(".resolved.penplan.json").read_text())
     assert resolved["assignments"] == [{"layer_ids": ["layer-2"], "physical_slot": 1}]
+
+
+@pytest.mark.parametrize("seed", [None, 0, 213])
+def test_converter_forwards_optional_routing_seed(tmp_path, monkeypatch, seed):
+    source = neutral_job(tmp_path)
+    commands = []
+    monkeypatch.setattr(
+        converter, "run_command", lambda command, dry_run=False: commands.append(command)
+    )
+    convert_job(source, tmp_path / "out", dry_run=True, routing_seed=seed)
+    assert commands
+    for command in commands:
+        if seed is None:
+            assert "--seed" not in command
+        else:
+            assert command[:3] == ["vpype", "--seed", str(seed)]
+            assert command.index("--seed") < command.index("read")
+
+
+@pytest.mark.parametrize("seed", [-1, 2**32, True])
+def test_converter_rejects_out_of_range_routing_seed(tmp_path, seed):
+    source = neutral_job(tmp_path)
+    out = tmp_path / "out"
+    with pytest.raises(ConversionError, match="routing seed"):
+        convert_job(source, out, dry_run=True, routing_seed=seed)
+    assert not out.exists()

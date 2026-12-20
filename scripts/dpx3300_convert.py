@@ -272,6 +272,7 @@ def build_vpype_command(
     velocity: float | None,
     absolute: bool,
     device_page_size: str | None = None,
+    routing_seed: int | None = None,
 ) -> list[str]:
     """
     Construct the vpype command used for conversion.
@@ -285,7 +286,7 @@ def build_vpype_command(
     linesimplify
         Removes redundant points while preserving path shape.
     reloop
-        Chooses a favorable start point for closed paths.
+        Randomizes the start point for closed paths.
     linesort
         Reorders paths to reduce pen-up travel.
     layout
@@ -327,6 +328,11 @@ def build_vpype_command(
         "reloop",
         "linesort",
     ]
+
+    if routing_seed is not None:
+        if type(routing_seed) is not int or not 0 <= routing_seed < 2**32:
+            raise ConversionError("routing seed must be an integer between 0 and 4294967295")
+        command[1:1] = ["--seed", str(routing_seed)]
 
     if not preserve_layout:
         command.extend(["layout", "--fit-to-margins", margin])
@@ -769,6 +775,7 @@ def convert_planned_svg(
     device_page_size: str | None = None,
     overwrite: bool = False,
     dry_run: bool = False,
+    routing_seed: int | None = None,
 ) -> list[Path]:
     """Convert validated neutral input into ordered, transactionally staged passes.
 
@@ -855,6 +862,7 @@ def convert_planned_svg(
         "margin": margin,
         "velocity": velocity,
         "absolute": absolute,
+        "routing_seed": routing_seed,
     }
     # Validate layout against the real source; dry-run pass paths do not exist.
     template = build_vpype_command(source, outputs[0], **options)
@@ -978,6 +986,7 @@ def convert_files(
     pen_policy: str | None = None,
     pen_map: str | None = None,
     confirm_pen_plan: bool = False,
+    routing_seed: int | None = None,
 ) -> list[Path]:
     """Convert all *sources* and optionally transmit each result."""
     sources = list(sources)
@@ -1013,6 +1022,7 @@ def convert_files(
             velocity=velocity,
             absolute=absolute,
             device_page_size=profile,
+            routing_seed=routing_seed,
             overwrite=overwrite,
             dry_run=dry_run,
         )
@@ -1108,6 +1118,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Generate absolute rather than compact relative HP-GL coordinates.",
     )
     parser.add_argument(
+        "--routing-seed",
+        type=int,
+        help="Optional vpype seed for reproducible closed-path starts and pen routing.",
+    )
+    parser.add_argument(
         "--pen-plan",
         type=existing_file,
         help=(
@@ -1194,6 +1209,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             margin=args.margin,
             velocity=args.velocity,
             absolute=args.absolute,
+            routing_seed=args.routing_seed,
             overwrite=args.overwrite,
             send=args.send,
             dry_run=args.dry_run,
